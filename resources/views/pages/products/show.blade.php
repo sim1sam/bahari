@@ -215,27 +215,6 @@
                         <x-ui.button :href="route('cart.index')" variant="secondary" size="lg">View Cart</x-ui.button>
                         </div>
                     </form>
-
-                    <div class="mt-8 grid grid-cols-2 gap-4 pt-8 border-t border-border">
-                        <div class="flex items-start gap-3">
-                            <div class="p-2 rounded-lg bg-brand-50 text-brand-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-medium text-ink">Free Shipping</p>
-                                <p class="text-xs text-ink-muted mt-0.5">On orders over $50</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <div class="p-2 rounded-lg bg-brand-50 text-brand-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-medium text-ink">Easy Returns</p>
-                                <p class="text-xs text-ink-muted mt-0.5">30-day return policy</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
