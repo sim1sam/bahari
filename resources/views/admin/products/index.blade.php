@@ -26,6 +26,9 @@
                 <a href="{{ route('admin.products.bulk-l2d.create') }}" class="btn btn-success">
                     <i class="fas fa-globe-europe mr-1"></i> L2D
                 </a>
+                <a href="{{ route('admin.products.bulk-ka2d.create') }}" class="btn btn-warning">
+                    <i class="fas fa-mosque mr-1"></i> Ka2D
+                </a>
                 <a href="{{ route('admin.processed.index') }}" class="btn btn-light">
                     <i class="fas fa-check-circle mr-1"></i> Processed Product
                 </a>

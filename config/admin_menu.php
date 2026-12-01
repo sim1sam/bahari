@@ -50,6 +50,7 @@ return [
                 'products_custom',
                 'products_bulk',
                 'products_bulk_l2d',
+                'products_bulk_ka2d',
                 'categories',
                 'shipping_charges',
                 'api_brands',

@@ -21,6 +21,8 @@ class Category extends Model
 
     public const CHANNEL_L2D = 'l2d';
 
+    public const CHANNEL_KA2D = 'ka2d';
+
     protected $fillable = [
         'channel', 'slug', 'name', 'description', 'color', 'image', 'card_image',
         'is_sale', 'sort_order', 'is_active', 'is_featured',
@@ -48,6 +50,11 @@ class Category extends Model
     public function scopeForL2d($query)
     {
         return $query->forChannel(self::CHANNEL_L2D);
+    }
+
+    public function scopeForKa2d($query)
+    {
+        return $query->forChannel(self::CHANNEL_KA2D);
     }
 
     public function products(): HasMany

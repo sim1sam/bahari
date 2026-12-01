@@ -267,9 +267,9 @@
                                     <div class="col-md-3">
                                         <label>Calculated prices (BDT)</label>
                                         <div class="d-flex flex-wrap" style="gap: 6px;">
-                                            <span class="badge badge-danger" id="common-retail-price">Retail ৳0</span>
-                                            <span class="badge badge-primary" id="common-wholesale-price">Wholesale ৳0</span>
-                                            <span class="badge badge-info" id="common-reselling-price">Reselling ৳0</span>
+                                            <span class="badge badge-danger" id="common-retail-price">Retail 0</span>
+                                            <span class="badge badge-primary" id="common-wholesale-price">Wholesale 0</span>
+                                            <span class="badge badge-info" id="common-reselling-price">Reselling 0</span>
                                         </div>
                                     </div>
                                 </div>
@@ -337,12 +337,12 @@ document.addEventListener('DOMContentLoaded', function () {
             theme: 'bootstrap4',
             width: '100%',
             allowClear: true,
-            placeholder: 'Select…',
+            placeholder: 'Select...',
         };
 
-        $('#brand-select').select2($.extend({}, select2Opts, { placeholder: 'Select brand' }));
-        $('#ecommerce_category_id').select2($.extend({}, select2Opts, { placeholder: 'Select category' }));
-        $('#common-category').select2($.extend({}, select2Opts, { placeholder: 'Select pricing category' }));
+        $('#brand-select').select2($.extend({}, select2Opts, { placeholder: 'Select...' }));
+        $('#ecommerce_category_id').select2($.extend({}, select2Opts, { placeholder: 'Select...' }));
+        $('#common-category').select2($.extend({}, select2Opts, { placeholder: 'Select...' }));
 
         $('#brand-select, #ecommerce_category_id, #common-category').on('select2:open', function () {
             setTimeout(function () {
@@ -461,7 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const previewItem = document.createElement('div');
                 previewItem.className = 'image-preview-item';
                 previewItem.innerHTML =
-                    '<button type="button" class="remove-image" onclick="removeBulkImage(' + index + ')">×</button>' +
+                    '<button type="button" class="remove-image" onclick="removeBulkImage(' + index + ')">\u00D7</button>' +
                     '<img src="' + ev.target.result + '" alt="Preview">' +
                     '<small class="d-block mt-2 text-center">Image ' + (index + 1) + '</small>';
                 previewContainer.appendChild(previewItem);
@@ -498,9 +498,9 @@ document.addEventListener('DOMContentLoaded', function () {
             '<input type="number" name="items[' + index + '][inr_price]" class="form-control form-control-sm item-inr-price mb-2" step="1" min="1" required placeholder="0">' +
             '<label class="form-label mb-1">Calculated prices (BDT)</label>' +
             '<div class="d-flex flex-wrap" style="gap:4px;">' +
-            '<span class="badge badge-danger item-retail-price">Retail ৳0</span>' +
-            '<span class="badge badge-primary item-wholesale-price">Wholesale ৳0</span>' +
-            '<span class="badge badge-info item-reselling-price">Reselling ৳0</span>' +
+            '<span class="badge badge-danger item-retail-price">Retail 0</span>' +
+            '<span class="badge badge-primary item-wholesale-price">Wholesale 0</span>' +
+            '<span class="badge badge-info item-reselling-price">Reselling 0</span>' +
             '</div>';
         return itemConfig;
     }
@@ -523,7 +523,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function formatBdtBadge(amount, prefix) {
-        return prefix + ' ৳' + Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+        return prefix + ' \u09F3' + Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
     }
 
     function updatePriceBadges(retailEl, wholesaleEl, resellingEl, prices) {

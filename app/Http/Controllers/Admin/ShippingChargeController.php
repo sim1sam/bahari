@@ -30,7 +30,7 @@ class ShippingChargeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'channel' => 'required|in:k2d,l2d',
+            'channel' => 'required|in:k2d,l2d,ka2d',
             'item_name' => 'required|string|max:255',
             'sort_order' => 'nullable|integer|min:0',
             'unit' => 'required|in:KG,PC',
@@ -119,9 +119,38 @@ class ShippingChargeController extends Controller
             ->with('success', 'GBP to BDT rate updated to '.$setting->gbp_conversion_rate.'.');
     }
 
+    public function updateKarachiSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'karachi_addition' => 'required|integer|min:0|max:100000',
+            'karachi_divider' => 'required|numeric|min:0.01|max:100',
+            'karachi_margin_retail' => 'required|numeric|min:0|max:100',
+            'karachi_margin_reselling' => 'required|numeric|min:0|max:100',
+            'karachi_margin_wholesale' => 'required|numeric|min:0|max:100',
+            'karachi_round_off' => 'required|integer|min:0|max:10000',
+        ]);
+
+        CostCalculationSetting::getSetting()->update([
+            'karachi_addition' => (int) $validated['karachi_addition'],
+            'karachi_divider' => round((float) $validated['karachi_divider'], 2),
+            'karachi_margin_retail' => round((float) $validated['karachi_margin_retail'], 2),
+            'karachi_margin_reselling' => round((float) $validated['karachi_margin_reselling'], 2),
+            'karachi_margin_wholesale' => round((float) $validated['karachi_margin_wholesale'], 2),
+            'karachi_round_off' => (int) $validated['karachi_round_off'],
+        ]);
+
+        return redirect()
+            ->route('admin.shipping-charges.index', ['channel' => 'ka2d'])
+            ->with('success', 'Ka2D (Karachi2Dhaka) pricing settings updated.');
+    }
+
     private function resolveChannel(?string $channel): string
     {
-        return in_array($channel, [ShippingCharge::CHANNEL_K2D, ShippingCharge::CHANNEL_L2D], true)
+        return in_array($channel, [
+            ShippingCharge::CHANNEL_K2D,
+            ShippingCharge::CHANNEL_L2D,
+            ShippingCharge::CHANNEL_KA2D,
+        ], true)
             ? $channel
             : ShippingCharge::CHANNEL_K2D;
     }

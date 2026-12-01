@@ -9,7 +9,7 @@
             <div>
                 <span class="ecom-eyebrow">Pricing</span>
                 <h2>Shipping Categories</h2>
-                <p>Retail shipping rate per item type + conversion rates for K2D (INR) and L2D (GBP) bulk pricing. Categories are separate per channel.</p>
+                <p>Retail shipping rate per item type + rates for K2D (INR), L2D (GBP), and Ka2D (PKR / Karachi2Dhaka). Categories are separate per channel.</p>
             </div>
             <div class="ecom-hero-actions">
                 <a href="{{ route('admin.products.bulk.create') }}" class="btn btn-info">
@@ -17,6 +17,9 @@
                 </a>
                 <a href="{{ route('admin.products.bulk-l2d.create') }}" class="btn btn-success">
                     <i class="fas fa-globe-europe mr-1"></i> L2D
+                </a>
+                <a href="{{ route('admin.products.bulk-ka2d.create') }}" class="btn btn-warning">
+                    <i class="fas fa-mosque mr-1"></i> Ka2D
                 </a>
             </div>
         </section>
@@ -27,6 +30,9 @@
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ ($channel ?? 'k2d') === 'l2d' ? 'active' : '' }}" href="{{ route('admin.shipping-charges.index', ['channel' => 'l2d']) }}">L2D Categories (London2Dhaka)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ ($channel ?? 'k2d') === 'ka2d' ? 'active' : '' }}" href="{{ route('admin.shipping-charges.index', ['channel' => 'ka2d']) }}">Ka2D Categories (Karachi2Dhaka)</a>
             </li>
         </ul>
 
@@ -75,6 +81,48 @@
                                 <small class="text-muted">London2Dhaka formula for L2D bulk pricing.</small>
                             </div>
                             <button type="submit" class="btn btn-success btn-sm">Save GBP Rate</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card card-outline card-warning mt-3">
+                    <div class="card-header"><h3 class="card-title mb-0">Ka2D Settings (PKR → BDT)</h3></div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('admin.shipping-charges.karachi-settings') }}">
+                            @csrf
+                            @method('PUT')
+                            <div class="form-group">
+                                <label>Addition</label>
+                                <input type="number" name="karachi_addition" class="form-control" min="0"
+                                       value="{{ old('karachi_addition', $setting->karachi_addition ?? 600) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Divider</label>
+                                <input type="number" name="karachi_divider" class="form-control" step="0.01" min="0.01"
+                                       value="{{ old('karachi_divider', $setting->karachi_divider ?? 2) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Margin retail %</label>
+                                <input type="number" name="karachi_margin_retail" class="form-control" step="0.01" min="0"
+                                       value="{{ old('karachi_margin_retail', $setting->karachi_margin_retail ?? 30) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Margin reselling %</label>
+                                <input type="number" name="karachi_margin_reselling" class="form-control" step="0.01" min="0"
+                                       value="{{ old('karachi_margin_reselling', $setting->karachi_margin_reselling ?? 20) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Margin wholesale %</label>
+                                <input type="number" name="karachi_margin_wholesale" class="form-control" step="0.01" min="0"
+                                       value="{{ old('karachi_margin_wholesale', $setting->karachi_margin_wholesale ?? 10) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Round-off amount</label>
+                                <input type="number" name="karachi_round_off" class="form-control" min="0"
+                                       value="{{ old('karachi_round_off', $setting->karachi_round_off ?? 50) }}" required>
+                                <small class="text-muted">Karachi2Dhaka: (PKR + addition) / divider + shipping + margin, then +round and nearest 50.</small>
+                            </div>
+                            <button type="submit" class="btn btn-warning btn-sm">Save Ka2D Settings</button>
                         </form>
                     </div>
                 </div>

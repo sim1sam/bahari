@@ -47,6 +47,13 @@ return [
         'active' => 'admin.products.bulk-l2d.*',
         'permission' => 'products',
     ],
+    'products_bulk_ka2d' => [
+        'label' => 'Ka2D',
+        'icon' => 'fas fa-mosque',
+        'route' => 'admin.products.bulk-ka2d.create',
+        'active' => 'admin.products.bulk-ka2d.*',
+        'permission' => 'products',
+    ],
     'categories' => [
         'label' => 'Categories',
         'icon' => 'fas fa-tags',

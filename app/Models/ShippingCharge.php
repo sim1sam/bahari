@@ -10,6 +10,8 @@ class ShippingCharge extends Model
 
     public const CHANNEL_L2D = 'l2d';
 
+    public const CHANNEL_KA2D = 'ka2d';
+
     protected $fillable = [
         'channel',
         'item_name',
@@ -58,6 +60,11 @@ class ShippingCharge extends Model
     public function scopeForL2d($query)
     {
         return $query->forChannel(self::CHANNEL_L2D);
+    }
+
+    public function scopeForKa2d($query)
+    {
+        return $query->forChannel(self::CHANNEL_KA2D);
     }
 
     /** @return array<int, string> */

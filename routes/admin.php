@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderTransferSettingController;
 use App\Http\Controllers\Admin\PaymentBankController;
 use App\Http\Controllers\Admin\ProductBulkController;
+use App\Http\Controllers\Admin\ProductBulkKa2dController;
 use App\Http\Controllers\Admin\ProductBulkL2dController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ShippingChargeController;
@@ -84,6 +85,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('products/bulk-l2d', [ProductBulkL2dController::class, 'create'])->name('products.bulk-l2d.create');
             Route::post('products/bulk-l2d', [ProductBulkL2dController::class, 'store'])->name('products.bulk-l2d.store');
             Route::get('products/bulk-l2d/calculate-prices', [ProductBulkL2dController::class, 'calculatePrices'])->name('products.bulk-l2d.calculate-prices');
+            Route::get('products/bulk-ka2d', [ProductBulkKa2dController::class, 'create'])->name('products.bulk-ka2d.create');
+            Route::post('products/bulk-ka2d', [ProductBulkKa2dController::class, 'store'])->name('products.bulk-ka2d.store');
+            Route::get('products/bulk-ka2d/calculate-prices', [ProductBulkKa2dController::class, 'calculatePrices'])->name('products.bulk-ka2d.calculate-prices');
             Route::resource('products', ProductController::class)->except(['show']);
         });
 
@@ -92,6 +96,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('shipping-charges', [ShippingChargeController::class, 'store'])->name('shipping-charges.store');
             Route::put('shipping-charges/conversion-rate', [ShippingChargeController::class, 'updateConversionRate'])->name('shipping-charges.conversion-rate');
             Route::put('shipping-charges/gbp-conversion-rate', [ShippingChargeController::class, 'updateGbpConversionRate'])->name('shipping-charges.gbp-conversion-rate');
+            Route::put('shipping-charges/karachi-settings', [ShippingChargeController::class, 'updateKarachiSettings'])->name('shipping-charges.karachi-settings');
             Route::put('shipping-charges/{shippingCharge}', [ShippingChargeController::class, 'update'])->name('shipping-charges.update');
             Route::delete('shipping-charges/{shippingCharge}', [ShippingChargeController::class, 'destroy'])->name('shipping-charges.destroy');
         });
