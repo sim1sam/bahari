@@ -18,10 +18,13 @@
             </div>
             <div class="ecom-hero-actions">
                 <a href="{{ route('admin.products.create') }}" class="btn btn-info">
-                    <i class="fas fa-plus mr-1"></i> Create Product
+                    <i class="fas fa-plus mr-1"></i> Custom
                 </a>
                 <a href="{{ route('admin.products.bulk.create') }}" class="btn btn-primary">
-                    <i class="fas fa-layer-group mr-1"></i> Bulk Add
+                    <i class="fas fa-layer-group mr-1"></i> K2D
+                </a>
+                <a href="{{ route('admin.products.bulk-l2d.create') }}" class="btn btn-success">
+                    <i class="fas fa-globe-europe mr-1"></i> L2D
                 </a>
                 <a href="{{ route('admin.processed.index') }}" class="btn btn-light">
                     <i class="fas fa-check-circle mr-1"></i> Processed Product
@@ -241,7 +244,7 @@
                         <strong>No products yet</strong>
                         <p>Create a product manually or publish from API processed items.</p>
                         <a href="{{ route('admin.products.create') }}" class="btn btn-sm btn-info mt-2 mr-1">
-                            <i class="fas fa-plus mr-1"></i> Create Product
+                            <i class="fas fa-plus mr-1"></i> Custom
                         </a>
                         <a href="{{ route('admin.processed.index') }}" class="btn btn-sm btn-outline-secondary mt-2">
                             API Processed
@@ -333,7 +336,7 @@
                                     <strong>No products yet</strong>
                                     <p>Create a product manually or publish from API processed items.</p>
                                     <a href="{{ route('admin.products.create') }}" class="btn btn-sm btn-info mt-2 mr-1">
-                                        <i class="fas fa-plus mr-1"></i> Create Product
+                                        <i class="fas fa-plus mr-1"></i> Custom
                                     </a>
                                     <a href="{{ route('admin.processed.index') }}" class="btn btn-sm btn-outline-secondary mt-2">
                                         API Processed

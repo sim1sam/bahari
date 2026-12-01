@@ -17,8 +17,12 @@ class Category extends Model
         'advance', 'partial', 'paid', 'unpaid',
     ];
 
+    public const CHANNEL_K2D = 'k2d';
+
+    public const CHANNEL_L2D = 'l2d';
+
     protected $fillable = [
-        'slug', 'name', 'description', 'color', 'image', 'card_image',
+        'channel', 'slug', 'name', 'description', 'color', 'image', 'card_image',
         'is_sale', 'sort_order', 'is_active', 'is_featured',
     ];
 
@@ -29,6 +33,21 @@ class Category extends Model
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
         ];
+    }
+
+    public function scopeForChannel($query, string $channel)
+    {
+        return $query->where('channel', $channel);
+    }
+
+    public function scopeForK2d($query)
+    {
+        return $query->forChannel(self::CHANNEL_K2D);
+    }
+
+    public function scopeForL2d($query)
+    {
+        return $query->forChannel(self::CHANNEL_L2D);
     }
 
     public function products(): HasMany

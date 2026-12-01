@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class ShippingCharge extends Model
 {
+    public const CHANNEL_K2D = 'k2d';
+
+    public const CHANNEL_L2D = 'l2d';
+
     protected $fillable = [
+        'channel',
         'item_name',
         'sort_order',
         'unit',
@@ -38,6 +43,21 @@ class ShippingCharge extends Model
     public function scopeForCostCalculation($query)
     {
         return $query->where('show_in_cost_calculation', true);
+    }
+
+    public function scopeForChannel($query, string $channel)
+    {
+        return $query->where('channel', $channel);
+    }
+
+    public function scopeForK2d($query)
+    {
+        return $query->forChannel(self::CHANNEL_K2D);
+    }
+
+    public function scopeForL2d($query)
+    {
+        return $query->forChannel(self::CHANNEL_L2D);
     }
 
     /** @return array<int, string> */

@@ -33,11 +33,13 @@ class ProductBulkController extends Controller
     {
         return view('admin.products.bulk', [
             'categories' => Category::query()
+                ->forK2d()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name']),
             'shippingCharges' => ShippingCharge::query()
+                ->forK2d()
                 ->forCostCalculation()
                 ->orderBy('sort_order')
                 ->orderBy('item_name')
@@ -50,7 +52,19 @@ class ProductBulkController extends Controller
     public function calculatePrices(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'category_id' => 'required|integer|exists:shipping_charges,id',
+            'category_id' => [
+                'required',
+                'integer',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $exists = ShippingCharge::query()
+                        ->forK2d()
+                        ->whereKey((int) $value)
+                        ->exists();
+                    if (! $exists) {
+                        $fail('Select a valid K2D shipping category.');
+                    }
+                },
+            ],
             'inr_price' => 'required|numeric|min:0',
         ]);
 
@@ -78,7 +92,19 @@ class ProductBulkController extends Controller
             'brand' => 'nullable|string|max:120',
             'brand_select' => 'nullable|string|max:120',
             'brand_custom' => 'nullable|string|max:120',
-            'ecommerce_category_id' => 'required|exists:categories,id',
+            'ecommerce_category_id' => [
+                'required',
+                'integer',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $exists = Category::query()
+                        ->forK2d()
+                        ->whereKey((int) $value)
+                        ->exists();
+                    if (! $exists) {
+                        $fail('Select a valid K2D product category.');
+                    }
+                },
+            ],
             'sizes' => 'nullable|string|max:2000',
             'hashtags' => 'nullable|string|max:2000',
             'stock' => 'nullable|integer|min:0',
@@ -90,14 +116,28 @@ class ProductBulkController extends Controller
             'process_indices.*' => 'integer|min:0',
         ];
 
+        $k2dCategory = [
+            'required',
+            'integer',
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                $exists = ShippingCharge::query()
+                    ->forK2d()
+                    ->whereKey((int) $value)
+                    ->exists();
+                if (! $exists) {
+                    $fail('Select a valid K2D shipping category.');
+                }
+            },
+        ];
+
         if ($samePrice) {
             $rules['common_title'] = 'nullable|string|max:255';
-            $rules['common_category_id'] = 'required|exists:shipping_charges,id';
+            $rules['common_category_id'] = $k2dCategory;
             $rules['common_inr_price'] = 'required|integer|min:1';
         } else {
             $rules['items'] = 'required|array|min:1';
             $rules['items.*.title'] = 'nullable|string|max:255';
-            $rules['items.*.category_id'] = 'required|exists:shipping_charges,id';
+            $rules['items.*.category_id'] = $k2dCategory;
             $rules['items.*.inr_price'] = 'required|integer|min:1';
         }
 

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', $product->exists ? 'Edit Product' : 'Add Product')
-@section('page_title', $product->exists ? 'Edit Product' : 'Add Product')
+@section('title', $product->exists ? 'Edit Product' : 'Custom')
+@section('page_title', $product->exists ? 'Edit Product' : 'Custom')
 
 @section('content')
     @php
@@ -307,7 +307,7 @@
             </div>
             <div class="card-footer">
                 <button type="submit" class="btn btn-primary">
-                    {{ $product->exists ? 'Update Product' : 'Create Product' }}
+                    {{ $product->exists ? 'Update Product' : 'Create Custom' }}
                 </button>
                 <a href="{{ route('admin.products.index') }}" class="btn btn-default">Cancel</a>
             </div>

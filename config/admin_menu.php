@@ -47,7 +47,9 @@ return [
             'icon' => 'fas fa-box-open',
             'items' => [
                 'products',
+                'products_custom',
                 'products_bulk',
+                'products_bulk_l2d',
                 'categories',
                 'shipping_charges',
                 'api_brands',

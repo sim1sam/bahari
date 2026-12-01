@@ -18,7 +18,10 @@ class ContentPriceCalculationService
             return $this->emptyPrices();
         }
 
-        $category = ShippingCharge::find($categoryId);
+        $category = ShippingCharge::query()
+            ->forK2d()
+            ->whereKey($categoryId)
+            ->first();
         if (! $category) {
             return $this->emptyPrices();
         }

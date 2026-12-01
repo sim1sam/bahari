@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Bulk Add Products')
-@section('page_title', 'Bulk Add Products')
+@section('title', 'K2D')
+@section('page_title', 'K2D')
 
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -127,15 +127,15 @@
         <section class="ecom-hero mb-3">
             <div>
                 <span class="ecom-eyebrow">Ecommerce</span>
-                <h2>Bulk Add Products</h2>
-                <p>Upload multiple images — shipping category + INR price auto-calculates retail / wholesale / reselling (BDT). Logo + price card applied like CRM content processing.</p>
+                <h2>K2D</h2>
+                <p>Upload images — choose <strong>Product Category</strong> (store) + <strong>Pricing Category</strong> (K2D calc) + INR. Retail/wholesale/reselling auto-calculate. Logo + price card applied like CRM.</p>
             </div>
             <div class="ecom-hero-actions">
                 <a href="{{ route('admin.products.index') }}" class="btn btn-light">
                     <i class="fas fa-list mr-1"></i> All Products
                 </a>
-                <a href="{{ route('admin.shipping-charges.index') }}" class="btn btn-light">
-                    <i class="fas fa-shipping-fast mr-1"></i> Shipping Categories
+                <a href="{{ route('admin.shipping-charges.index', ['channel' => 'k2d']) }}" class="btn btn-light">
+                    <i class="fas fa-shipping-fast mr-1"></i> K2D Categories
                 </a>
             </div>
         </section>
@@ -194,14 +194,14 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label>Store Category <span class="text-danger">*</span></label>
+                                <label>Product Category <span class="text-danger">*</span></label>
                                 <select name="ecommerce_category_id" id="ecommerce_category_id" class="form-control select2-category" required>
                                     <option value="">Select Category</option>
                                     @foreach ($categories as $cat)
                                         <option value="{{ $cat->id }}" @selected((string) old('ecommerce_category_id') === (string) $cat->id)>{{ $cat->name }}</option>
                                     @endforeach
                                 </select>
-                                <small class="text-muted">From <a href="{{ route('admin.categories.index') }}" target="_blank">Categories</a></small>
+                                <small class="text-muted">Storefront category — from <a href="{{ route('admin.categories.index') }}" target="_blank">Categories</a></small>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -228,7 +228,7 @@
                         <div class="custom-control custom-checkbox">
                             <input type="checkbox" class="custom-control-input" name="same_price" id="same-price" value="1" {{ old('same_price') ? 'checked' : '' }}>
                             <label class="custom-control-label" for="same-price">
-                                <strong>Same Price</strong> — one shipping category + INR for all images
+                                <strong>Same Price</strong> — one pricing category + INR for all images
                             </label>
                         </div>
                     </div>
@@ -238,7 +238,7 @@
                             <div class="card-body">
                                 <h6 class="card-title">Common configuration for all images</h6>
                                 <p class="text-muted small mb-3">Conversion rate: <strong>{{ number_format($conversionRate, 2) }}</strong>
-                                    · <a href="{{ route('admin.shipping-charges.index') }}">Edit rate / categories</a>
+                                    · <a href="{{ route('admin.shipping-charges.index', ['channel' => 'k2d']) }}">Edit K2D rate / categories</a>
                                 </p>
                                 <div class="row">
                                     <div class="col-md-3">
@@ -249,7 +249,7 @@
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label>Shipping Category <span class="text-danger">*</span></label>
+                                            <label>Pricing Category <span class="text-danger">*</span></label>
                                             <select name="common_category_id" id="common-category" class="form-control">
                                                 <option value="">Select Category</option>
                                                 @foreach ($shippingCharges as $charge)
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         $('#brand-select').select2($.extend({}, select2Opts, { placeholder: 'Select brand' }));
         $('#ecommerce_category_id').select2($.extend({}, select2Opts, { placeholder: 'Select category' }));
-        $('#common-category').select2($.extend({}, select2Opts, { placeholder: 'Select shipping category' }));
+        $('#common-category').select2($.extend({}, select2Opts, { placeholder: 'Select pricing category' }));
 
         $('#brand-select, #ecommerce_category_id, #common-category').on('select2:open', function () {
             setTimeout(function () {
@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (samePriceCheckbox.checked) {
             if (!commonCategory.value || !commonInrPrice.value || parseInt(commonInrPrice.value, 10) <= 0) {
                 e.preventDefault();
-                alert('Please select a shipping category and enter an INR price for all images.');
+                alert('Please select a pricing category and enter an INR price for all images.');
                 singlePriceConfig.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
@@ -490,9 +490,9 @@ document.addEventListener('DOMContentLoaded', function () {
         itemConfig.innerHTML =
             '<label class="form-label">Title</label>' +
             '<input type="text" name="items[' + index + '][title]" class="form-control form-control-sm mb-2" maxlength="255" placeholder="Optional">' +
-            '<label class="form-label">Shipping Category <span class="text-danger">*</span></label>' +
+            '<label class="form-label">Pricing Category <span class="text-danger">*</span></label>' +
             '<select name="items[' + index + '][category_id]" class="form-control form-control-sm item-category mb-2" required>' +
-            '<option value="">Select Category</option>' + shippingOptionsHtml +
+            '<option value="">Select pricing category</option>' + shippingOptionsHtml +
             '</select>' +
             '<label class="form-label">INR Price <span class="text-danger">*</span></label>' +
             '<input type="number" name="items[' + index + '][inr_price]" class="form-control form-control-sm item-inr-price mb-2" step="1" min="1" required placeholder="0">' +

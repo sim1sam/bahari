@@ -9,14 +9,26 @@
             <div>
                 <span class="ecom-eyebrow">Pricing</span>
                 <h2>Shipping Categories</h2>
-                <p>Same as CRM cost calculation — retail shipping rate per item type + INR→BDT conversion rate for bulk product pricing.</p>
+                <p>Retail shipping rate per item type + conversion rates for K2D (INR) and L2D (GBP) bulk pricing. Categories are separate per channel.</p>
             </div>
             <div class="ecom-hero-actions">
                 <a href="{{ route('admin.products.bulk.create') }}" class="btn btn-info">
-                    <i class="fas fa-layer-group mr-1"></i> Bulk Add Products
+                    <i class="fas fa-layer-group mr-1"></i> K2D
+                </a>
+                <a href="{{ route('admin.products.bulk-l2d.create') }}" class="btn btn-success">
+                    <i class="fas fa-globe-europe mr-1"></i> L2D
                 </a>
             </div>
         </section>
+
+        <ul class="nav nav-pills mb-3">
+            <li class="nav-item">
+                <a class="nav-link {{ ($channel ?? 'k2d') === 'k2d' ? 'active' : '' }}" href="{{ route('admin.shipping-charges.index', ['channel' => 'k2d']) }}">K2D Categories</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ ($channel ?? 'k2d') === 'l2d' ? 'active' : '' }}" href="{{ route('admin.shipping-charges.index', ['channel' => 'l2d']) }}">L2D Categories (London2Dhaka)</a>
+            </li>
+        </ul>
 
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -34,7 +46,7 @@
         <div class="row">
             <div class="col-lg-4 mb-3">
                 <div class="card card-outline card-info">
-                    <div class="card-header"><h3 class="card-title mb-0">Conversion Rate</h3></div>
+                    <div class="card-header"><h3 class="card-title mb-0">K2D Rate (INR → BDT)</h3></div>
                     <div class="card-body">
                         <form method="POST" action="{{ route('admin.shipping-charges.conversion-rate') }}">
                             @csrf
@@ -43,9 +55,26 @@
                                 <label>INR → BDT rate</label>
                                 <input type="number" name="conversion_rate" class="form-control" step="0.01" min="0.01"
                                        value="{{ old('conversion_rate', $setting->conversion_rate) }}" required>
-                                <small class="text-muted">Used in retail / wholesale / reselling formula (CRM same).</small>
+                                <small class="text-muted">Used by K2D bulk pricing.</small>
                             </div>
-                            <button type="submit" class="btn btn-info btn-sm">Save Rate</button>
+                            <button type="submit" class="btn btn-info btn-sm">Save INR Rate</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card card-outline card-success mt-3">
+                    <div class="card-header"><h3 class="card-title mb-0">L2D Rate (GBP → BDT)</h3></div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('admin.shipping-charges.gbp-conversion-rate') }}">
+                            @csrf
+                            @method('PUT')
+                            <div class="form-group">
+                                <label>GBP → BDT rate</label>
+                                <input type="number" name="gbp_conversion_rate" class="form-control" step="0.01" min="0.01"
+                                       value="{{ old('gbp_conversion_rate', $setting->gbp_conversion_rate ?: 165) }}" required>
+                                <small class="text-muted">London2Dhaka formula for L2D bulk pricing.</small>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-sm">Save GBP Rate</button>
                         </form>
                     </div>
                 </div>
@@ -55,6 +84,7 @@
                     <div class="card-body">
                         <form method="POST" action="{{ route('admin.shipping-charges.store') }}">
                             @csrf
+                            <input type="hidden" name="channel" value="{{ $channel ?? 'k2d' }}">
                             <div class="form-group">
                                 <label>Item name *</label>
                                 <input type="text" name="item_name" class="form-control" required maxlength="255" value="{{ old('item_name') }}">
@@ -93,7 +123,7 @@
             <div class="col-lg-8">
                 <div class="card card-outline card-secondary">
                     <div class="card-header">
-                        <h3 class="card-title mb-0">All Shipping Categories</h3>
+                        <h3 class="card-title mb-0">{{ strtoupper($channel ?? 'k2d') }} Shipping Categories</h3>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0">
