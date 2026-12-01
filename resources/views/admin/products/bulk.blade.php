@@ -220,8 +220,8 @@
 
                     <div class="form-group mb-3">
                         <label>Size Details</label>
-                        <textarea name="sizes" id="sizes-field" class="form-control" rows="2" placeholder="Size: XS(36) - XL(44) — or one size per line">{{ old('sizes') }}</textarea>
-                        <small class="text-muted">Shown on the image bottom bar with hashtags (CRM style). Also saved on each product.</small>
+                        <textarea name="sizes" id="sizes-field" class="form-control" rows="2" placeholder="XS(36) - XL(44)">{{ old('sizes') }}</textarea>
+                        <small class="text-muted">Drawn as <code>Size: …</code> on the image bottom bar (with hashtags). Also saved on each product.</small>
                     </div>
 
                     <div class="form-group mb-3">

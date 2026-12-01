@@ -207,9 +207,14 @@ class ProductLogoService
             $lines[] = $hashtagLine;
         }
         foreach ($sizeLines as $line) {
-            if ($line !== '') {
-                $lines[] = $line;
+            if ($line === '') {
+                continue;
             }
+            // Always "Size: {input}" on the bar (skip if user already typed Size:).
+            if (! preg_match('/^size\s*:/i', $line)) {
+                $line = 'Size: '.$line;
+            }
+            $lines[] = $line;
         }
 
         if ($lines === []) {
@@ -235,10 +240,11 @@ class ProductLogoService
         $areaWidth = $width;
 
         // Solid black layer + merge — JPEG-safe (allocatealpha often fails on JPG bases).
+        // ~55% keeps the bar light/translucent like CRM storefront samples.
         $overlay = imagecreatetruecolor($areaWidth, $areaHeight);
         $black = imagecolorallocate($overlay, 0, 0, 0);
         imagefilledrectangle($overlay, 0, 0, $areaWidth, $areaHeight, $black);
-        imagecopymerge($image, $overlay, $areaX, $areaY, 0, 0, $areaWidth, $areaHeight, 80);
+        imagecopymerge($image, $overlay, $areaX, $areaY, 0, 0, $areaWidth, $areaHeight, 55);
         imagedestroy($overlay);
 
         $white = imagecolorallocate($image, 255, 255, 255);
