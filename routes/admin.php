@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\PaymentBankController;
 use App\Http\Controllers\Admin\ProductBulkController;
 use App\Http\Controllers\Admin\ProductBulkKa2dController;
 use App\Http\Controllers\Admin\ProductBulkL2dController;
+use App\Http\Controllers\Admin\ProductBulkManualController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ShippingChargeController;
 use App\Http\Controllers\Admin\RoleController;
@@ -88,6 +89,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('products/bulk-ka2d', [ProductBulkKa2dController::class, 'create'])->name('products.bulk-ka2d.create');
             Route::post('products/bulk-ka2d', [ProductBulkKa2dController::class, 'store'])->name('products.bulk-ka2d.store');
             Route::get('products/bulk-ka2d/calculate-prices', [ProductBulkKa2dController::class, 'calculatePrices'])->name('products.bulk-ka2d.calculate-prices');
+            Route::get('products/bulk-manual', [ProductBulkManualController::class, 'create'])->name('products.bulk-manual.create');
+            Route::post('products/bulk-manual', [ProductBulkManualController::class, 'store'])->name('products.bulk-manual.store');
             Route::resource('products', ProductController::class)->except(['show']);
         });
 

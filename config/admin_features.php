@@ -54,6 +54,13 @@ return [
         'active' => 'admin.products.bulk-ka2d.*',
         'permission' => 'products',
     ],
+    'products_bulk_manual' => [
+        'label' => 'Quick Upload',
+        'icon' => 'fas fa-bolt',
+        'route' => 'admin.products.bulk-manual.create',
+        'active' => 'admin.products.bulk-manual.*',
+        'permission' => 'products',
+    ],
     'categories' => [
         'label' => 'Categories',
         'icon' => 'fas fa-tags',

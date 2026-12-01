@@ -29,6 +29,9 @@
                 <a href="{{ route('admin.products.bulk-ka2d.create') }}" class="btn btn-warning">
                     <i class="fas fa-mosque mr-1"></i> Ka2D
                 </a>
+                <a href="{{ route('admin.products.bulk-manual.create') }}" class="btn btn-secondary">
+                    <i class="fas fa-bolt mr-1"></i> Quick Upload
+                </a>
                 <a href="{{ route('admin.processed.index') }}" class="btn btn-light">
                     <i class="fas fa-check-circle mr-1"></i> Processed Product
                 </a>
