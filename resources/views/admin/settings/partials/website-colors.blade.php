@@ -1,5 +1,5 @@
 <div class="row">
-    <div class="col-lg-8 mb-3">
+    <div class="col-lg-8 mb-3 order-lg-1">
         <div class="settings-card">
             <div class="settings-card-body">
                 <section class="settings-form-panel mb-0">
@@ -69,7 +69,90 @@
         </div>
     </div>
 
-    <div class="col-lg-4 mb-3">
+    <div class="col-lg-8 mb-3 order-lg-3">
+        <div class="settings-card">
+            <div class="settings-card-body">
+                <section class="settings-form-panel mb-0">
+                    <div class="settings-form-panel-head">
+                        <span class="settings-form-panel-icon settings-form-panel-icon--colors"><i class="fas fa-user-shield"></i></span>
+                        <div>
+                            <h4>Admin Panel Colors</h4>
+                            <p>Colors for this admin panel — sidebar, top header, buttons and page banners. Leave a field empty to use the default.</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_primary',
+                                'label' => 'Primary Color',
+                                'value' => $settings->admin_primary,
+                                'default' => '#0891b2',
+                                'hint' => 'Buttons, active menu, badges, links',
+                            ])
+                        </div>
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_primary_dark',
+                                'label' => 'Primary Dark',
+                                'value' => $settings->admin_primary_dark,
+                                'default' => '#0f3d47',
+                                'hint' => 'Page header banners, sidebar bottom',
+                            ])
+                        </div>
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_sidebar_bg',
+                                'label' => 'Sidebar Background',
+                                'value' => $settings->admin_sidebar_bg,
+                                'default' => '#0c1222',
+                            ])
+                        </div>
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_sidebar_text',
+                                'label' => 'Sidebar Text',
+                                'value' => $settings->admin_sidebar_text,
+                                'default' => '#ffffff',
+                            ])
+                        </div>
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_navbar_bg',
+                                'label' => 'Top Header Background',
+                                'value' => $settings->admin_navbar_bg,
+                                'default' => '#ffffff',
+                            ])
+                        </div>
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_navbar_text',
+                                'label' => 'Top Header Text',
+                                'value' => $settings->admin_navbar_text,
+                                'default' => '#1f2937',
+                            ])
+                        </div>
+                        <div class="col-md-4">
+                            @include('admin.settings.partials.color-field', [
+                                'name' => 'admin_background',
+                                'label' => 'Page Background',
+                                'value' => $settings->admin_background,
+                                'default' => '#f4f6f9',
+                                'hint' => 'Content area behind the cards',
+                            ])
+                        </div>
+                    </div>
+                    <div class="settings-field mb-0 d-flex flex-wrap align-items-center" style="gap:.5rem">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="admin-colors-clear">
+                            <i class="fas fa-undo mr-1"></i> Reset admin colors to default
+                        </button>
+                        <small class="text-muted">Then click Save. Changes show on every admin page after saving.</small>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-3 order-lg-2">
         <div class="settings-side-card">
             <div class="settings-side-head">
                 <span class="settings-side-icon settings-side-icon--info"><i class="fas fa-fill-drip"></i></span>
@@ -84,6 +167,7 @@
                     <li><strong>Primary Dark</strong> — Hero slider overlays and dark sections.</li>
                     <li><strong>Footer BG</strong> — Storefront footer background.</li>
                     <li><strong>Text / Background</strong> — Body copy and page canvas.</li>
+                    <li><strong>Admin Panel Colors</strong> — Only change this admin panel. Empty = default look.</li>
                 </ul>
             </div>
         </div>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" content="#0891b2">
+    <meta name="theme-color" content="{{ app(\App\Services\SiteSettingsService::class)->get()->admin_primary ?: '#0891b2' }}">
     <x-site.meta :title="(trim($__env->yieldContent('title')) ?: 'Dashboard').' Admin'" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -457,6 +457,7 @@
         }
     </style>
     @stack('styles')
+    @include('admin.partials.theme-colors')
 </head>
 <body class="hold-transition sidebar-mini layout-fixed admin-mobile-app">
 <div class="wrapper">

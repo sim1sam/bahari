@@ -48,7 +48,7 @@
                         </div>
                         @break
                     @case('website-colors')
-                        <p>Storefront theme colors — buttons, links, hero slider, and footer.</p>
+                        <p>Storefront theme colors and admin panel colors — buttons, sidebar, header and page banners.</p>
                         <div class="settings-hero-meta">
                             <span class="settings-hero-chip"><i class="fas fa-palette"></i> {{ $settings->theme_primary ?? '#0891b2' }}</span>
                             <span class="settings-hero-chip"><i class="fas fa-fill-drip"></i> 5 color tokens</span>
@@ -225,6 +225,16 @@
         </script>
     @elseif ($section === 'website-colors')
         <script>
+            (function () {
+                var clearBtn = document.getElementById('admin-colors-clear');
+                if (!clearBtn) return;
+                clearBtn.addEventListener('click', function () {
+                    document.querySelectorAll('input[type="text"][name^="admin_"]').forEach(function (input) {
+                        input.value = '';
+                        if (input.previousElementSibling) input.previousElementSibling.value = '#000000';
+                    });
+                });
+            })();
             document.querySelectorAll('[name="theme_primary"], [name="theme_primary_dark"], [name="theme_footer_bg"], [name="theme_text"], [name="theme_background"]').forEach(function (el) {
                 el.addEventListener('input', function () {
                     var preview = document.getElementById('theme-preview');

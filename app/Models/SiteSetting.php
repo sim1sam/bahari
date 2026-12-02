@@ -21,6 +21,8 @@ class SiteSetting extends Model
         'newsletter_enabled', 'newsletter_success_message',
         'footer_shop_title', 'footer_support_title', 'footer_copyright',
         'theme_primary', 'theme_primary_dark', 'theme_footer_bg', 'theme_text', 'theme_background',
+        'admin_primary', 'admin_primary_dark', 'admin_sidebar_bg', 'admin_sidebar_text',
+        'admin_navbar_bg', 'admin_navbar_text', 'admin_background',
         'shipping_fee_inside_dhaka', 'shipping_fee_outside_dhaka', 'free_shipping_threshold',
         'guest_checkout_enabled',
         'api_webhook_url', 'api_auto_publish', 'api_logo', 'api_logo_scale',
