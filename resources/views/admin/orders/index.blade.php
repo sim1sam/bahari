@@ -59,7 +59,7 @@
                     <span class="orders-stat-icon"><i class="fas fa-cog"></i></span>
                     <div>
                         <div class="orders-stat-value">{{ number_format($stats['processing']) }}</div>
-                        <div class="orders-stat-label">Processing</div>
+                        <div class="orders-stat-label">{{ App\Models\Order::ADMIN_PROCESSING_LABEL }}</div>
                     </div>
                 </article>
             </div>
@@ -125,7 +125,7 @@
                         <div class="orders-app-card-chips">
                             <span class="orders-pill {{ $order->paymentStatusBadgeClass() }}">{{ $order->paymentStatusLabel() }}</span>
                             <span class="orders-pill badge-{{ $transferStyles[$transferKey] ?? 'light' }}">API {{ ucfirst($transferKey) }}</span>
-                            <span class="orders-app-status-pill" style="background:{{ $statusStyle['bg'] }};color:{{ $statusStyle['text'] }}">{{ $order->statusLabel() }}</span>
+                            <span class="orders-app-status-pill" style="background:{{ $statusStyle['bg'] }};color:{{ $statusStyle['text'] }}">{{ $order->adminStatusLabel() }}</span>
                         </div>
 
                         <div class="orders-app-card-field">
@@ -220,12 +220,12 @@
                                 </td>
                                 <td>
                                     <div class="mb-1">
-                                        <span class="orders-app-status-pill" style="background:{{ $statusStyle['bg'] }};color:{{ $statusStyle['text'] }}">{{ $order->statusLabel() }}</span>
+                                        <span class="orders-app-status-pill" style="background:{{ $statusStyle['bg'] }};color:{{ $statusStyle['text'] }}">{{ $order->adminStatusLabel() }}</span>
                                     </div>
                                     <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="orders-status-form">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="status" class="form-control form-control-sm orders-status-select" onchange="this.form.submit()" style="--status-bg: {{ $statusStyle['bg'] }}; --status-text: {{ $statusStyle['text'] }};" title="One status for admin + customer. Processing transfers to API.">
+                                        <select name="status" class="form-control form-control-sm orders-status-select" onchange="this.form.submit()" style="--status-bg: {{ $statusStyle['bg'] }}; --status-text: {{ $statusStyle['text'] }};" title="One status for admin + customer. Place Order to K2D transfers to API.">
                                             @foreach (App\Models\Order::workflowStatusOptions() as $value => $label)
                                                 <option value="{{ $value }}" @selected($order->workflowStatusValue() === $value)>{{ $label }}</option>
                                             @endforeach

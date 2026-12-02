@@ -49,6 +49,7 @@ class OrderPayment extends Model
             'cod' => 'COD',
             'bank_transfer' => 'Bank Transfer',
             'cash' => 'Cash',
+            'sslcommerz' => 'SSLCommerz',
             default => ucfirst(str_replace('_', ' ', $this->payment_method)),
         };
     }

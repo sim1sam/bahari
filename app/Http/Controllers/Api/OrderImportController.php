@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPayment;
 use App\Models\OrderTransferSetting;
+use App\Services\FinancialTransactionService;
 use App\Services\MediaStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -213,16 +214,31 @@ class OrderImportController extends Controller
                 }
 
                 if (! empty($validated['payments'])) {
+                    $ledger = app(FinancialTransactionService::class);
+
+                    foreach ($order->payments()->get() as $oldPayment) {
+                        $ledger->deleteForSource($oldPayment);
+                    }
+
                     $order->payments()->delete();
 
                     foreach ($validated['payments'] as $payment) {
-                        OrderPayment::create([
+                        $amount = round((float) ($payment['amount'] ?? 0), 2);
+
+                        if ($amount <= 0) {
+                            continue;
+                        }
+
+                        $newPayment = OrderPayment::create([
                             'order_id' => $order->id,
-                            'amount' => round((float) ($payment['amount'] ?? 0), 2),
+                            'amount' => $amount,
+                            'sale_amount' => $amount,
                             'payment_method' => $payment['payment_method'] ?? 'bank_transfer',
                             'bank_name' => $payment['bank_name'] ?? null,
                             'notes' => $payment['notes'] ?? null,
                         ]);
+
+                        $ledger->recordFromOrderPayment($newPayment);
                     }
                 }
 

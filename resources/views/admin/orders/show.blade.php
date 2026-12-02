@@ -125,7 +125,7 @@
                     </p>
                     <p>
                         <strong>Status:</strong>
-                        <span class="badge badge-primary">{{ $order->statusLabel() }}</span>
+                        <span class="badge badge-primary">{{ $order->adminStatusLabel() }}</span>
                         <span class="text-muted small ml-1">(same for admin + customer)</span>
                     </p>
                     <p>
@@ -258,7 +258,7 @@
                                     <option value="{{ $value }}" @selected($order->workflowStatusValue() === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <small class="text-muted">One status for admin and customer. Choose <strong>Processing</strong> to transfer to the sale API. When the API sends status, it shows here and to the customer.</small>
+                            <small class="text-muted">One status for admin and customer. Choose <strong>Place Order to K2D</strong> to transfer to the sale API (customer will see "Processing"). When the API sends status, it shows here and to the customer.</small>
                         </div>
                     </form>
                 </div>

@@ -295,7 +295,7 @@
                         <div class="form-group mb-0">
                             <select name="status" class="form-control">
                                 @foreach (['pending','processing','shipped','completed','cancelled'] as $status)
-                                    <option value="{{ $status }}" @selected(old('status', 'pending') === $status)>{{ ucfirst($status) }}</option>
+                                    <option value="{{ $status }}" @selected(old('status', 'pending') === $status)>{{ App\Models\Order::adminStatusName($status) }}</option>
                                 @endforeach
                             </select>
                         </div>

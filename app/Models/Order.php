@@ -203,13 +203,26 @@ class Order extends Model
     /**
      * Admin display — exact receiver status when present.
      */
+    /** Admin-only name for the "processing" step (customer still sees "Processing"). */
+    public const ADMIN_PROCESSING_LABEL = 'Place Order to K2D';
+
     public function adminStatusLabel(): string
     {
         if (filled($this->receiver_status)) {
             return self::formatStatusLabel($this->receiver_status);
         }
 
+        if ($this->customerFacingStatus() === 'processing') {
+            return self::ADMIN_PROCESSING_LABEL;
+        }
+
         return $this->statusLabel();
+    }
+
+    /** Admin label for a plain status key (pending, processing, ...). */
+    public static function adminStatusName(string $status): string
+    {
+        return $status === 'processing' ? self::ADMIN_PROCESSING_LABEL : ucfirst($status);
     }
 
     /**
@@ -254,7 +267,7 @@ class Order extends Model
     {
         return [
             'pending' => 'Pending',
-            'processing' => 'Processing (transfer to API)',
+            'processing' => self::ADMIN_PROCESSING_LABEL,
             'confirmed' => 'Confirmed',
             'kolkata_warehouse' => 'Kolkata Warehouse',
             'shipped' => 'Shipped',

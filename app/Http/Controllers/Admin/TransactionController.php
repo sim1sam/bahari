@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\OrderPayment;
 use App\Models\PaymentTransaction;
 use App\Services\FinancialTransactionService;
+use App\Services\TransactionFeedService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,43 +16,25 @@ class TransactionController extends Controller
 {
     public function __construct(private FinancialTransactionService $financialTransactions) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, TransactionFeedService $feed): View
     {
         $status = $request->query('status', 'all');
+        $kind = $request->query('type', 'all');
+        $search = trim((string) $request->query('q', ''));
 
-        $query = PaymentTransaction::with(['order', 'user'])
-            ->latest();
-
-        if ($status !== 'all') {
-            $query->where('status', $status);
-        }
-
-        $stats = DB::table('payment_transactions')
-            ->selectRaw(
-                'COUNT(*) as total,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as approved,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as rejected,
-                SUM(CASE WHEN status = ? THEN amount ELSE 0 END) as approved_amount',
-                [
-                    PaymentTransaction::STATUS_PENDING,
-                    PaymentTransaction::STATUS_APPROVED,
-                    PaymentTransaction::STATUS_REJECTED,
-                    PaymentTransaction::STATUS_APPROVED,
-                ]
-            )
-            ->first();
+        $filters = [
+            'status' => $status !== 'all' ? $status : null,
+            'kind' => $kind !== 'all' ? $kind : null,
+            'search' => $search !== '' ? $search : null,
+        ];
 
         return view('admin.transactions.index', [
-            'transactions' => $query->paginate(20)->withQueryString(),
+            'transactions' => $feed->paginate($filters, 20),
             'status' => $status,
-            'stats' => [
-                'total' => (int) ($stats->total ?? 0),
-                'pending' => (int) ($stats->pending ?? 0),
-                'approved' => (int) ($stats->approved ?? 0),
-                'rejected' => (int) ($stats->rejected ?? 0),
-                'approved_amount' => (float) ($stats->approved_amount ?? 0),
-            ],
+            'kind' => $kind,
+            'search' => $search,
+            'stats' => $feed->stats(['search' => $filters['search']]),
+            'kindCounts' => $feed->kindCounts(['search' => $filters['search'], 'status' => $filters['status']]),
         ]);
     }
 
@@ -72,7 +55,14 @@ class TransactionController extends Controller
             'admin_notes' => 'nullable|string|max:500',
         ]);
 
-        DB::transaction(function () use ($transaction, $validated) {
+        $approved = DB::transaction(function () use ($transaction, $validated) {
+            // Lock the row so a double click cannot approve (and credit) the same payment twice.
+            $transaction = PaymentTransaction::query()->lockForUpdate()->find($transaction->id);
+
+            if (! $transaction || ! $transaction->isPending() || ! $transaction->order) {
+                return false;
+            }
+
             $order = $transaction->order;
             $saleAmount = (float) ($transaction->sale_amount ?? $order->total);
             $totalPaid = (float) $transaction->amount;
@@ -110,7 +100,13 @@ class TransactionController extends Controller
             $order->save();
 
             $this->financialTransactions->confirmPaymentTransaction($transaction->fresh());
+
+            return true;
         });
+
+        if (! $approved) {
+            return back()->with('error', 'This transaction has already been reviewed or its order no longer exists.');
+        }
 
         return redirect()
             ->route('admin.transactions.index')
@@ -133,6 +129,9 @@ class TransactionController extends Controller
             'reviewed_at' => now(),
             'admin_notes' => $validated['admin_notes'],
         ]);
+
+        // A rejected submission is not money received — drop its pending ledger entry.
+        $this->financialTransactions->deleteForSource($transaction);
 
         return redirect()
             ->route('admin.transactions.index')

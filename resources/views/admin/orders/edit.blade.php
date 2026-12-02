@@ -26,7 +26,7 @@
                 <p>Update customer details, line items, payments, and order status.</p>
                 <div class="order-form-hero-meta">
                     <span class="order-form-hero-chip" style="background:{{ $statusStyle['bg'] }};color:{{ $statusStyle['text'] }};border-color:transparent">
-                        <i class="fas fa-circle" style="font-size:0.45rem"></i> {{ $order->statusLabel() }}
+                        <i class="fas fa-circle" style="font-size:0.45rem"></i> {{ $order->adminStatusLabel() }}
                     </span>
                     <span class="order-form-hero-chip">
                         <i class="fas fa-wallet"></i> {{ $order->paymentStatusLabel() }}
@@ -450,7 +450,7 @@
                             <div class="form-group mb-0">
                                 <select name="status" class="form-control">
                                     @foreach (['pending','processing','shipped','completed','cancelled'] as $status)
-                                        <option value="{{ $status }}" @selected(old('status', $order->status) === $status)>{{ ucfirst($status) }}</option>
+                                        <option value="{{ $status }}" @selected(old('status', $order->status) === $status)>{{ App\Models\Order::adminStatusName($status) }}</option>
                                     @endforeach
                                 </select>
                             </div>

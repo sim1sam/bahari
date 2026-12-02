@@ -8,6 +8,7 @@ use App\Models\PaymentBank;
 use App\Models\PaymentTransaction;
 use App\Services\CustomerLedgerService;
 use App\Services\FinancialTransactionService;
+use App\Services\TransactionFeedService;
 use App\Services\MediaStorageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -152,18 +153,20 @@ class AccountController extends Controller
         return back()->with('success', 'Payment screenshot submitted. We will review it shortly.');
     }
 
-    public function transactions(): View
+    public function transactions(TransactionFeedService $feed): View
     {
-        $orderIds = $this->userOrders()->pluck('id');
+        $filters = [
+            'order_ids' => $this->userOrders()->pluck('id'),
+            'user_id' => auth()->id(),
+            'include_outgoing' => false,
+        ];
 
-        $baseQuery = PaymentTransaction::query()
-            ->with('order')
-            ->whereIn('order_id', $orderIds);
+        $stats = $feed->stats($filters);
 
         return view('pages.account.transactions', [
-            'transactions' => (clone $baseQuery)->latest()->simplePaginate(15),
-            'transactionsCount' => (clone $baseQuery)->count(),
-            'totalSpent' => (clone $baseQuery)->where('status', PaymentTransaction::STATUS_APPROVED)->sum('amount'),
+            'transactions' => $feed->paginate($filters, 15),
+            'transactionsCount' => $stats['total'],
+            'totalSpent' => $stats['money_in'],
         ]);
     }
 

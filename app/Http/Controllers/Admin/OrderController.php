@@ -170,14 +170,17 @@ class OrderController extends Controller
                     ? (config('payment.banks')[$paymentData['bank_name']] ?? $paymentData['bank_name'])
                     : null;
 
-                OrderPayment::create([
+                $newPayment = OrderPayment::create([
                     'order_id' => $order->id,
                     'recorded_by' => Auth::id(),
                     'amount' => round((float) $paymentData['amount'], 2),
+                    'sale_amount' => round((float) $paymentData['amount'], 2),
                     'payment_method' => $paymentData['payment_method'],
                     'bank_name' => $bankLabel,
                     'notes' => $paymentData['notes'] ?? null,
                 ]);
+
+                app(FinancialTransactionService::class)->recordFromOrderPayment($newPayment);
             }
 
             $order->refresh()->load('payments');
@@ -413,6 +416,7 @@ class OrderController extends Controller
                 $payment = $order->payments->firstWhere('id', $paymentId);
                 if ($payment) {
                     $media->delete($payment->screenshot);
+                    app(FinancialTransactionService::class)->deleteForSource($payment);
                     OrderPayment::query()->whereKey($payment->getKey())->delete();
                 }
             }
@@ -429,10 +433,13 @@ class OrderController extends Controller
 
                 $payment->update([
                     'amount' => round((float) $paymentData['amount'], 2),
+                    'sale_amount' => round((float) $paymentData['amount'], 2),
                     'payment_method' => $paymentData['payment_method'],
                     'bank_name' => $bankLabel,
                     'notes' => $paymentData['notes'] ?? null,
                 ]);
+
+                app(FinancialTransactionService::class)->recordFromOrderPayment($payment->fresh());
             }
 
             foreach ($validated['new_payments'] ?? [] as $paymentData) {
@@ -444,14 +451,17 @@ class OrderController extends Controller
                     ? (config('payment.banks')[$paymentData['bank_name']] ?? $paymentData['bank_name'])
                     : null;
 
-                OrderPayment::create([
+                $newPayment = OrderPayment::create([
                     'order_id' => $order->id,
                     'recorded_by' => Auth::id(),
                     'amount' => round((float) $paymentData['amount'], 2),
+                    'sale_amount' => round((float) $paymentData['amount'], 2),
                     'payment_method' => $paymentData['payment_method'],
                     'bank_name' => $bankLabel,
                     'notes' => $paymentData['notes'] ?? null,
                 ]);
+
+                app(FinancialTransactionService::class)->recordFromOrderPayment($newPayment);
             }
 
             $screenshotPath = $order->payment_screenshot;
@@ -543,7 +553,7 @@ class OrderController extends Controller
             $order->receiver_status = null;
             $order->save();
 
-            $message = 'Order status updated to Processing.';
+            $message = 'Order status updated to Place Order to K2D.';
 
             if (! $wasProcessing) {
                 $message .= $transfer->transfer($order->fresh())
@@ -734,6 +744,8 @@ class OrderController extends Controller
         foreach ($order->payments as $payment) {
             $media->delete($payment->screenshot);
         }
+
+        \App\Models\FinancialTransaction::query()->where('order_id', $order->getKey())->delete();
 
         Order::query()->whereKey($order->getKey())->delete();
 

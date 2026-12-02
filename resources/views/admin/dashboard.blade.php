@@ -7,7 +7,7 @@
     @php
         $statusLabels = [
             'pending' => 'Pending',
-            'processing' => 'Processing',
+            'processing' => App\Models\Order::ADMIN_PROCESSING_LABEL,
             'shipped' => 'Shipped',
             'completed' => 'Completed',
             'cancelled' => 'Cancelled',

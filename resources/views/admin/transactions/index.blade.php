@@ -9,7 +9,7 @@
             <div>
                 <span class="transactions-eyebrow">Payment settings</span>
                 <h2>Transactions</h2>
-                <p>Review customer payment submissions and verify uploaded bank transfer evidence.</p>
+                <p>Every payment in one place — checkout submissions, order payments, SSLCommerz, advance payments, expenses and bank transfers.</p>
             </div>
             <div class="transactions-hero-actions">
                 <a href="{{ route('admin.bank-payments.create') }}" class="btn btn-info">
@@ -20,6 +20,20 @@
                 </a>
             </div>
         </section>
+
+        @php
+            $typeTabs = [
+                'all' => 'All Types',
+                'checkout' => 'Checkout Submissions',
+                'order_payment' => 'Order Payments',
+                'unrecorded' => 'Online / Marked Paid',
+                'advance' => 'Advance',
+                'expense' => 'Expenses',
+                'transfer' => 'Bank Transfers',
+            ];
+            $kindTotal = array_sum($kindCounts);
+            $baseQuery = array_filter(['type' => $kind !== 'all' ? $kind : null, 'status' => $status !== 'all' ? $status : null, 'q' => $search ?: null]);
+        @endphp
 
         <section class="row transactions-stats">
             <div class="col-xl-3 col-sm-6 mb-3">
@@ -42,19 +56,19 @@
             </div>
             <div class="col-xl-3 col-sm-6 mb-3">
                 <article class="transactions-stat transactions-stat--approved">
-                    <span class="transactions-stat-icon"><i class="fas fa-check-circle"></i></span>
+                    <span class="transactions-stat-icon"><i class="fas fa-arrow-down"></i></span>
                     <div>
-                        <div class="transactions-stat-value">{{ number_format($stats['approved']) }}</div>
-                        <div class="transactions-stat-label">Approved</div>
+                        <div class="transactions-stat-value">{{ money($stats['money_in'], 0) }}</div>
+                        <div class="transactions-stat-label">Money Received</div>
                     </div>
                 </article>
             </div>
             <div class="col-xl-3 col-sm-6 mb-3">
                 <article class="transactions-stat transactions-stat--amount">
-                    <span class="transactions-stat-icon"><i class="fas fa-coins"></i></span>
+                    <span class="transactions-stat-icon"><i class="fas fa-arrow-up"></i></span>
                     <div>
-                        <div class="transactions-stat-value">{{ money($stats['approved_amount'], 0) }}</div>
-                        <div class="transactions-stat-label">Approved Value</div>
+                        <div class="transactions-stat-value">{{ money($stats['money_out'], 0) }}</div>
+                        <div class="transactions-stat-label">Money Paid Out</div>
                     </div>
                 </article>
             </div>
@@ -63,23 +77,40 @@
         <div class="card transactions-card">
             <div class="transactions-card-head">
                 <div>
-                    <h3 class="mb-0">Payment Submissions</h3>
+                    <h3 class="mb-0">All Transactions</h3>
                     <p class="mb-0 text-muted">
                         Page {{ $transactions->currentPage() }} of {{ $transactions->lastPage() }}
                         — showing {{ $transactions->firstItem() ?? 0 }}–{{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }}
                     </p>
                 </div>
+                <form method="GET" action="{{ route('admin.transactions.index') }}" class="transactions-search">
+                    @if ($kind !== 'all') <input type="hidden" name="type" value="{{ $kind }}"> @endif
+                    @if ($status !== 'all') <input type="hidden" name="status" value="{{ $status }}"> @endif
+                    <input type="search" name="q" value="{{ $search }}" class="form-control form-control-sm" placeholder="Order no, customer, phone, bank…">
+                    <button class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+
+            <div class="transactions-card-head transactions-card-head--filters">
+                <nav class="transactions-filters" aria-label="Transaction type filters">
+                    @foreach ($typeTabs as $key => $label)
+                        <a href="{{ route('admin.transactions.index', array_merge($baseQuery, ['type' => $key === 'all' ? null : $key])) }}"
+                           class="{{ $kind === $key ? 'active transactions-filter--all' : '' }}">
+                            {{ $label }} <span>{{ $key === 'all' ? $kindTotal : ($kindCounts[$key] ?? 0) }}</span>
+                        </a>
+                    @endforeach
+                </nav>
                 <nav class="transactions-filters" aria-label="Transaction status filters">
-                    <a href="{{ route('admin.transactions.index', ['status' => 'all']) }}" class="{{ $status === 'all' ? 'active transactions-filter--all' : '' }}">
-                        All <span>{{ $stats['total'] }}</span>
+                    <a href="{{ route('admin.transactions.index', array_merge($baseQuery, ['status' => null])) }}" class="{{ $status === 'all' ? 'active transactions-filter--all' : '' }}">
+                        Any Status
                     </a>
-                    <a href="{{ route('admin.transactions.index', ['status' => 'pending']) }}" class="{{ $status === 'pending' ? 'active transactions-filter--pending' : '' }}">
+                    <a href="{{ route('admin.transactions.index', array_merge($baseQuery, ['status' => 'pending'])) }}" class="{{ $status === 'pending' ? 'active transactions-filter--pending' : '' }}">
                         Pending <span>{{ $stats['pending'] }}</span>
                     </a>
-                    <a href="{{ route('admin.transactions.index', ['status' => 'approved']) }}" class="{{ $status === 'approved' ? 'active transactions-filter--approved' : '' }}">
-                        Approved <span>{{ $stats['approved'] }}</span>
+                    <a href="{{ route('admin.transactions.index', array_merge($baseQuery, ['status' => 'approved'])) }}" class="{{ $status === 'approved' ? 'active transactions-filter--approved' : '' }}">
+                        Completed <span>{{ $stats['approved'] }}</span>
                     </a>
-                    <a href="{{ route('admin.transactions.index', ['status' => 'rejected']) }}" class="{{ $status === 'rejected' ? 'active transactions-filter--rejected' : '' }}">
+                    <a href="{{ route('admin.transactions.index', array_merge($baseQuery, ['status' => 'rejected'])) }}" class="{{ $status === 'rejected' ? 'active transactions-filter--rejected' : '' }}">
                         Rejected <span>{{ $stats['rejected'] }}</span>
                     </a>
                 </nav>
@@ -90,12 +121,13 @@
                 <thead>
                     <tr>
                         <th>Transaction</th>
-                        <th>Customer</th>
+                        <th>Type</th>
+                        <th>Customer / Details</th>
                         <th>Amount</th>
-                        <th>Bank</th>
+                        <th>Method / Bank</th>
                         <th>Evidence</th>
                         <th>Status</th>
-                        <th>Submitted</th>
+                        <th>Date</th>
                         <th class="text-right">Action</th>
                     </tr>
                 </thead>
@@ -103,20 +135,37 @@
                     @forelse ($transactions as $transaction)
                         <tr>
                             <td>
-                                <a href="{{ route('admin.transactions.show', $transaction) }}" class="transactions-id">#{{ $transaction->id }}</a>
-                                <a href="{{ route('admin.orders.show', $transaction->order) }}" class="transactions-order">
-                                    {{ $transaction->order->number }}
-                                </a>
+                                @if ($transaction->isCheckout())
+                                    <a href="{{ route('admin.transactions.show', $transaction->id) }}" class="transactions-id">#{{ $transaction->id }}</a>
+                                @else
+                                    <span class="transactions-id">{{ strtoupper(substr($transaction->kind, 0, 3)) }}-{{ $transaction->id }}</span>
+                                @endif
+                                @if ($transaction->order)
+                                    <a href="{{ route('admin.orders.show', $transaction->order) }}" class="transactions-order">
+                                        {{ $transaction->order->number }}
+                                    </a>
+                                @endif
                             </td>
                             <td>
-                                <div class="transactions-customer">{{ $transaction->order->customer_name }}</div>
-                                <small class="text-muted">{{ $transaction->order->customer_email }}</small>
+                                <span class="transactions-kind transactions-kind--{{ $transaction->kind }}">{{ $transaction->kindLabel() }}</span>
                             </td>
-                            <td><strong class="transactions-amount">{{ money($transaction->amount) }}</strong></td>
+                            <td>
+                                @if ($transaction->order || $transaction->user)
+                                    <div class="transactions-customer">{{ $transaction->customerName() }}</div>
+                                    <small class="text-muted">{{ $transaction->customerEmail() }}</small>
+                                @else
+                                    <div class="transactions-customer">{{ \Illuminate\Support\Str::limit($transaction->notes ?: '—', 60) }}</div>
+                                @endif
+                            </td>
+                            <td>
+                                <strong class="transactions-amount {{ $transaction->isOutgoing() ? 'text-danger' : '' }}">
+                                    {{ $transaction->isOutgoing() ? '−' : '+' }}{{ money($transaction->amount) }}
+                                </strong>
+                            </td>
                             <td>
                                 <span class="transactions-bank">
-                                    <i class="fas fa-university"></i>
-                                    {{ $transaction->bank_name ?: 'Not specified' }}
+                                    <i class="fas {{ $transaction->method === 'sslcommerz' ? 'fa-credit-card' : 'fa-university' }}"></i>
+                                    {{ $transaction->bank_name ?: $transaction->methodLabel() }}
                                 </span>
                             </td>
                             <td>
@@ -139,15 +188,33 @@
                                 <small class="text-muted">{{ $transaction->created_at->format('h:i A') }}</small>
                             </td>
                             <td class="text-right">
-                                <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm {{ $transaction->isPending() ? 'btn-info' : 'btn-outline-secondary' }}">
-                                    <i class="fas {{ $transaction->isPending() ? 'fa-search' : 'fa-eye' }} mr-1"></i>
-                                    {{ $transaction->isPending() ? 'Review' : 'View' }}
-                                </a>
+                                @if ($transaction->isCheckout())
+                                    <a href="{{ route('admin.transactions.show', $transaction->id) }}" class="btn btn-sm {{ $transaction->isPending() ? 'btn-info' : 'btn-outline-secondary' }}">
+                                        <i class="fas {{ $transaction->isPending() ? 'fa-search' : 'fa-eye' }} mr-1"></i>
+                                        {{ $transaction->isPending() ? 'Review' : 'View' }}
+                                    </a>
+                                @elseif ($transaction->order)
+                                    <a href="{{ route('admin.orders.show', $transaction->order) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-eye mr-1"></i> Order
+                                    </a>
+                                @elseif ($transaction->kind === 'expense')
+                                    <a href="{{ route('admin.account-expenses.index') }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-eye mr-1"></i> Expenses
+                                    </a>
+                                @elseif ($transaction->kind === 'transfer')
+                                    <a href="{{ route('admin.bank-inter-transfers.index') }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-eye mr-1"></i> Transfers
+                                    </a>
+                                @elseif ($transaction->kind === 'advance')
+                                    <a href="{{ route('admin.customer-ledgers.index') }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-eye mr-1"></i> Ledger
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="transactions-empty">
+                            <td colspan="9" class="transactions-empty">
                                 <i class="fas fa-file-invoice-dollar"></i>
                                 <strong>
                                 @if ($status === 'pending')
@@ -160,7 +227,7 @@
                                     @if ($status === 'pending')
                                         All submitted payment evidence has been reviewed.
                                     @else
-                                        There are no transactions matching this status.
+                                        There are no transactions matching these filters.
                                     @endif
                                 </p>
                             </td>
@@ -447,6 +514,25 @@
         border-top: 1px solid #eef2f7;
         background: #f8fafc;
     }
+
+    .transactions-card-head--filters { padding-top: 0.75rem; padding-bottom: 0.75rem; background: #fcfdfe; }
+    .transactions-search { display: flex; gap: 0.35rem; min-width: 260px; }
+    .transactions-kind {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        border-radius: 0.45rem;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .transactions-kind--checkout { background: #ecfeff; color: #0e7490; }
+    .transactions-kind--order_payment { background: #ecfdf5; color: #047857; }
+    .transactions-kind--unrecorded { background: #eff6ff; color: #1d4ed8; }
+    .transactions-kind--advance { background: #f5f3ff; color: #6d28d9; }
+    .transactions-kind--expense { background: #fef2f2; color: #b91c1c; }
+    .transactions-kind--transfer { background: #fff7ed; color: #c2410c; }
 
     @media (max-width: 767.98px) {
         .transactions-hero {
