@@ -327,6 +327,12 @@ return [
         'route' => 'admin.cache-clear.index',
         'active' => 'admin.cache-clear.*',
     ],
+    'database_reset' => [
+        'label' => 'Database Reset',
+        'icon' => 'fas fa-trash-restore',
+        'route' => 'admin.database-reset.index',
+        'active' => 'admin.database-reset.*',
+    ],
     'npm_build' => [
         'label' => 'NPM Build',
         'icon' => 'fas fa-code',

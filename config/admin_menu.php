@@ -121,6 +121,7 @@ return [
                 'terminal',
                 'database_migration',
                 'cache_clear',
+                'database_reset',
                 'npm_build',
                 'storage_link',
             ],

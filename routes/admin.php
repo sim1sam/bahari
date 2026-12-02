@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\NewsletterSubscriberController;
 use App\Models\User;
 use App\Http\Controllers\Admin\FrontendBuildController;
 use App\Http\Controllers\Admin\CacheClearController;
+use App\Http\Controllers\Admin\DatabaseResetController;
 use App\Http\Controllers\Admin\MigrationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderTransferSettingController;
@@ -292,6 +293,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('admin.feature:cache_clear')->group(function () {
             Route::get('cache-clear', [CacheClearController::class, 'index'])->name('cache-clear.index');
             Route::post('cache-clear', [CacheClearController::class, 'store'])->name('cache-clear.store');
+        });
+
+        Route::middleware('admin.feature:database_reset')->group(function () {
+            Route::get('database-reset', [DatabaseResetController::class, 'index'])->name('database-reset.index');
+            Route::post('database-reset', [DatabaseResetController::class, 'store'])->name('database-reset.store');
         });
 
         Route::middleware('admin.feature:npm_build')->group(function () {
