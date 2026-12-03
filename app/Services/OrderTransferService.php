@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderTransferSetting;
+use App\Models\Product;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -26,6 +28,20 @@ class OrderTransferService
             return true;
         }
 
+        $order->loadMissing('items');
+        $this->ensureItemSources($order);
+
+        $k2dItems = $order->items->filter(fn (OrderItem $item) => $item->isK2dSource());
+
+        if ($k2dItems->isEmpty()) {
+            $order->forceFill([
+                'external_transfer_status' => 'skipped',
+                'external_transfer_message' => 'No K2D products in this order — API transfer skipped (L2D/Ka2D/Custom/Quick Upload stay local).',
+            ])->save();
+
+            return false;
+        }
+
         $endpoint = $setting->endpointUrl();
 
         if (! $endpoint) {
@@ -44,7 +60,7 @@ class OrderTransferService
                     'X-API-Key' => $setting->api_key,
                     'Authorization' => 'Bearer '.$setting->access_token,
                 ])
-                ->post($endpoint, $this->payload($order));
+                ->post($endpoint, $this->payload($order, $k2dItems));
 
             if ($response->successful()) {
                 $order->forceFill([
@@ -106,15 +122,43 @@ class OrderTransferService
         $order->save();
     }
 
-    private function payload(Order $order): array
+    /**
+     * Persist missing product_source on order lines from products.
+     */
+    private function ensureItemSources(Order $order): void
+    {
+        foreach ($order->items as $item) {
+            if (filled(trim((string) ($item->product_source ?? '')))) {
+                continue;
+            }
+
+            $source = OrderItem::resolveSourceForSlug($item->product_slug);
+            if ($source) {
+                $item->forceFill(['product_source' => $source])->saveQuietly();
+            }
+        }
+
+        $order->unsetRelation('items');
+        $order->load('items');
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, OrderItem>|null  $transferItems
+     */
+    private function payload(Order $order, $transferItems = null): array
     {
         $order->loadMissing(['items', 'payments', 'user']);
+
+        $items = $transferItems ?? $order->items->filter(fn (OrderItem $item) => $item->isK2dSource());
+        $itemsSubtotal = round((float) $items->sum(fn (OrderItem $item) => (float) $item->price * (int) $item->quantity), 2);
 
         $shippingZone = $order->shipping_zone;
         $shippingFee = (float) $order->shipping;
         $shippingZoneLabel = $shippingZone
             ? \App\Support\ShippingZone::label($shippingZone)
             : null;
+
+        $partial = $items->count() < $order->items->count();
 
         return [
             // Same Order Transfer API — receiver posts status updates here (same API key/token).
@@ -162,12 +206,19 @@ class OrderTransferService
                 'payment_status' => $this->mapPaymentStatusForReceiver($order->payment_status),
                 'reference_code' => $order->reference_code,
                 'bank_name' => $order->bank_name,
-                'notes' => $order->notes,
+                'notes' => $partial
+                    ? trim((string) $order->notes."\n[Partial transfer: only K2D items]")
+                    : $order->notes,
                 'coupon_code' => $order->coupon_code,
-                'subtotal' => (float) $order->subtotal,
-                'discount' => (float) $order->discount,
-                'total' => (float) $order->total,
+                // Local order totals stay unchanged; payload amounts reflect transferred K2D lines.
+                'subtotal' => $partial ? $itemsSubtotal : (float) $order->subtotal,
+                'discount' => $partial ? 0.0 : (float) $order->discount,
+                'total' => $partial
+                    ? round($itemsSubtotal + $shippingFee, 2)
+                    : (float) $order->total,
                 'amount_paid' => (float) $order->amount_paid,
+                'partial_k2d_transfer' => $partial,
+                'source_filter' => Product::SOURCE_K2D,
                 'created_at' => $order->created_at?->toIso8601String(),
             ],
             'shipping' => [
@@ -184,14 +235,16 @@ class OrderTransferService
                 'cost' => $shippingFee,
                 'amount' => $shippingFee,
             ],
-            'items' => $order->items->map(function ($item) {
+            'items' => $items->map(function (OrderItem $item) {
                 $imageUrl = $this->resolveItemImageUrl($item);
                 $item->ensureBrandSaved();
-                $brand = \App\Models\OrderItem::resolveBrandForSlug($item->product_slug, $item->brand);
+                $brand = OrderItem::resolveBrandForSlug($item->product_slug, $item->brand);
 
                 return [
                     'product_slug' => $item->product_slug,
                     'product_name' => $item->product_name,
+                    'product_source' => Product::SOURCE_K2D,
+                    'source' => Product::SOURCE_K2D,
                     'brand' => $brand,
                     'brand_name' => $brand,
                     'product_brand' => $brand,

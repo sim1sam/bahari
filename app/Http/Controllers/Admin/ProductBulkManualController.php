@@ -152,6 +152,7 @@ class ProductBulkManualController extends Controller
                     'stock' => $stock > 0 ? $stock : 100,
                     'is_active' => $goLive,
                     'is_manual' => true,
+                    'source' => Product::SOURCE_QUICK,
                     'is_new_arrival' => true,
                     'short_description' => 'Manual BDT '.number_format($price, 0, '.', ','),
                 ]);

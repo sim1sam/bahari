@@ -217,6 +217,7 @@ class ProductBulkController extends Controller
                     'stock' => $stock > 0 ? $stock : 100,
                     'is_active' => $goLive,
                     'is_manual' => true,
+                    'source' => Product::SOURCE_K2D,
                     'is_new_arrival' => true,
                     'short_description' => $shipping?->item_name
                         ? 'INR '.$inrPrice.' · '.$shipping->item_name

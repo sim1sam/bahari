@@ -171,8 +171,23 @@
                                     $itemPrice = (float) old('items.'.$item->id.'.price', $item->price);
                                 @endphp
                                 <div class="order-item-card" data-existing="1">
+                                    @php
+                                        $editSource = $item->product_source ?: \App\Models\OrderItem::resolveSourceForSlug($item->product_slug);
+                                        $editSourceLabel = \App\Models\Product::sourceLabel($editSource);
+                                        $editSourceClass = match (strtolower((string) $editSource)) {
+                                            'k2d' => 'badge-primary',
+                                            'l2d' => 'badge-success',
+                                            'ka2d' => 'badge-warning',
+                                            'quick' => 'badge-secondary',
+                                            'custom' => 'badge-info',
+                                            default => 'badge-light',
+                                        };
+                                    @endphp
                                     <div class="order-item-card-header">
-                                        <span class="order-item-card-title">Product Item</span>
+                                        <span class="order-item-card-title">
+                                            Product Item
+                                            <span class="badge {{ $editSourceClass }} ml-1">{{ $editSourceLabel }}</span>
+                                        </span>
                                         <label class="order-row-remove mb-0" title="Remove item">
                                             <input type="checkbox" name="delete_items[]" value="{{ $item->id }}" class="item-delete-check">
                                             <span><i class="fas fa-trash"></i></span>

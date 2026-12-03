@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 class OrderItem extends Model
 {
     protected $fillable = [
-        'order_id', 'product_slug', 'product_name', 'brand', 'product_link', 'image',
+        'order_id', 'product_slug', 'product_source', 'product_name', 'brand', 'product_link', 'image',
         'size', 'color', 'quantity', 'price',
     ];
 
@@ -23,16 +23,37 @@ class OrderItem extends Model
     protected static function booted(): void
     {
         static::saving(function (self $item) {
-            if (! Schema::hasColumn($item->getTable(), 'brand')) {
-                return;
+            if (Schema::hasColumn($item->getTable(), 'brand') && ! filled(trim((string) ($item->brand ?? '')))) {
+                $item->brand = self::resolveBrandForSlug($item->product_slug);
             }
 
-            if (filled(trim((string) ($item->brand ?? '')))) {
-                return;
+            if (Schema::hasColumn($item->getTable(), 'product_source') && ! filled(trim((string) ($item->product_source ?? '')))) {
+                $item->product_source = self::resolveSourceForSlug($item->product_slug);
             }
-
-            $item->brand = self::resolveBrandForSlug($item->product_slug);
         });
+    }
+
+    public function sourceLabel(): string
+    {
+        return Product::sourceLabel($this->product_source);
+    }
+
+    public function isK2dSource(): bool
+    {
+        return strtolower((string) $this->product_source) === Product::SOURCE_K2D;
+    }
+
+    public static function resolveSourceForSlug(?string $slug): ?string
+    {
+        $slug = trim((string) $slug);
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $source = Product::query()->where('slug', $slug)->value('source');
+
+        return filled($source) ? strtolower((string) $source) : null;
     }
 
     public function order(): BelongsTo

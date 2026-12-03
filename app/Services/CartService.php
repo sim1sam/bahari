@@ -141,6 +141,7 @@ class CartService
             $cart[$key]['name'] = $product['name'] ?? $cart[$key]['name'];
             $cart[$key]['price'] = $product['price'] ?? $cart[$key]['price'];
             $cart[$key]['image'] = $product['image'] ?? $cart[$key]['image'];
+            $cart[$key]['source'] = $product['source'] ?? ($cart[$key]['source'] ?? null);
         } else {
             $cart[$key] = [
                 'key' => $key,
@@ -152,6 +153,7 @@ class CartService
                 'size' => $size ?: ($product['sizes'][0] ?? null),
                 'color' => $color ?: ($product['colors'][0] ?? null),
                 'quantity' => max(1, $quantity),
+                'source' => $product['source'] ?? null,
             ];
         }
 

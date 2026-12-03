@@ -46,6 +46,7 @@ class ApiProductImportService
             'is_active' => true,
             'is_new_arrival' => true,
             'is_featured' => true,
+            'source' => Product::SOURCE_K2D,
         ]);
 
         $item->update([
@@ -84,6 +85,7 @@ class ApiProductImportService
             'category_id' => $this->resolveCategoryId($categoryId, $item->category_name) ?: $product->category_id,
             'is_active' => true,
             'is_new_arrival' => true,
+            'source' => $product->source ?: Product::SOURCE_K2D,
         ]);
 
         $item->update([

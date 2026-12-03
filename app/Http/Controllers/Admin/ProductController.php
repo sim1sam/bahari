@@ -91,6 +91,7 @@ class ProductController extends Controller
         try {
             $purchaseExpense = null;
             $validated = $this->validateProduct($request);
+            $validated['source'] = Product::SOURCE_CUSTOM;
             $product = Product::create($validated);
             $product->update($this->syncImages($request, $product));
             $product->refresh();

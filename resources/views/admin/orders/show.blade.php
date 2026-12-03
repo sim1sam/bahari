@@ -25,6 +25,7 @@
                         <thead>
                             <tr>
                                 <th>Product</th>
+                                <th>Source</th>
                                 <th>Brand</th>
                                 <th>Image</th>
                                 <th>Link</th>
@@ -34,8 +35,21 @@
                         </thead>
                         <tbody>
                             @foreach ($order->items as $item)
+                                @php
+                                    $source = $item->product_source ?: \App\Models\OrderItem::resolveSourceForSlug($item->product_slug);
+                                    $sourceLabel = \App\Models\Product::sourceLabel($source);
+                                    $sourceClass = match (strtolower((string) $source)) {
+                                        'k2d' => 'badge-primary',
+                                        'l2d' => 'badge-success',
+                                        'ka2d' => 'badge-warning',
+                                        'quick' => 'badge-secondary',
+                                        'custom' => 'badge-info',
+                                        default => 'badge-light',
+                                    };
+                                @endphp
                                 <tr>
                                     <td>{{ $item->product_name }}</td>
+                                    <td><span class="badge {{ $sourceClass }}">{{ $sourceLabel }}</span></td>
                                     <td>{{ filled($item->brand) ? $item->brand : '—' }}</td>
                                     <td>
                                         @if ($item->imageUrl())

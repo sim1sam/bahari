@@ -272,6 +272,7 @@ class CheckoutController extends Controller
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_slug' => $item['slug'],
+                    'product_source' => $item['source'] ?? OrderItem::resolveSourceForSlug($item['slug'] ?? null),
                     'product_name' => $item['name'],
                     // Auto-copied from product.brand when cart brand is empty (OrderItem::saving).
                     'brand' => OrderItem::resolveBrandForSlug($item['slug'] ?? null, $item['brand'] ?? null),

@@ -218,6 +218,7 @@ class ProductBulkKa2dController extends Controller
                     'stock' => $stock > 0 ? $stock : 100,
                     'is_active' => $goLive,
                     'is_manual' => true,
+                    'source' => Product::SOURCE_KA2D,
                     'is_new_arrival' => true,
                     'short_description' => $shipping?->item_name
                         ? 'PKR '.$pkrLabel.' · '.$shipping->item_name

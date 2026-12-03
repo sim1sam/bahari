@@ -143,10 +143,12 @@ class OrderController extends Controller
                     continue;
                 }
 
+                $slug = $this->resolveProductSlug($itemData);
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_name' => $itemData['product_name'],
-                    'product_slug' => $this->resolveProductSlug($itemData),
+                    'product_slug' => $slug,
+                    'product_source' => OrderItem::resolveSourceForSlug($slug),
                     'brand' => $this->resolveItemBrand($itemData),
                     'product_link' => $itemData['product_link'] ?? null,
                     'image' => $this->resolveItemImage(
@@ -394,10 +396,12 @@ class OrderController extends Controller
                     continue;
                 }
 
+                $slug = $this->resolveProductSlug($itemData);
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_name' => $itemData['product_name'],
-                    'product_slug' => $this->resolveProductSlug($itemData),
+                    'product_slug' => $slug,
+                    'product_source' => OrderItem::resolveSourceForSlug($slug),
                     'brand' => $this->resolveItemBrand($itemData),
                     'product_link' => $itemData['product_link'] ?? null,
                     'image' => $this->resolveItemImage(

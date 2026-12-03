@@ -221,6 +221,7 @@ class CustomOrderController extends Controller
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_slug' => 'custom-'.Str::slug($item['name']).'-'.$index,
+                    'product_source' => \App\Models\Product::SOURCE_CUSTOM,
                     'product_name' => $item['name'],
                     'brand' => $item['brand'],
                     'product_link' => $item['product_link'],

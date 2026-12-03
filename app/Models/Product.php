@@ -10,10 +10,29 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
+    public const SOURCE_K2D = 'k2d';
+
+    public const SOURCE_L2D = 'l2d';
+
+    public const SOURCE_KA2D = 'ka2d';
+
+    public const SOURCE_CUSTOM = 'custom';
+
+    public const SOURCE_QUICK = 'quick';
+
+    /** @var array<string, string> */
+    public const SOURCE_LABELS = [
+        self::SOURCE_K2D => 'K2D',
+        self::SOURCE_L2D => 'L2D',
+        self::SOURCE_KA2D => 'Ka2D',
+        self::SOURCE_CUSTOM => 'Custom',
+        self::SOURCE_QUICK => 'Quick Upload',
+    ];
+
     protected $fillable = [
         'category_id', 'slug', 'name', 'brand', 'price', 'original_price', 'purchase_price',
         'image', 'images', 'badge', 'badge_variant', 'rating', 'short_description', 'description',
-        'sizes', 'colors', 'stock', 'is_featured', 'is_new_arrival', 'is_active', 'is_manual',
+        'sizes', 'colors', 'stock', 'is_featured', 'is_new_arrival', 'is_active', 'is_manual', 'source',
     ];
 
     protected function casts(): array
@@ -32,6 +51,18 @@ class Product extends Model
             'is_active' => 'boolean',
             'is_manual' => 'boolean',
         ];
+    }
+
+    public static function sourceLabel(?string $source): string
+    {
+        $key = strtolower(trim((string) $source));
+
+        return self::SOURCE_LABELS[$key] ?? (filled($source) ? strtoupper($key) : '—');
+    }
+
+    public function isK2dSource(): bool
+    {
+        return strtolower((string) $this->source) === self::SOURCE_K2D;
     }
 
     public function category(): BelongsTo
@@ -134,6 +165,7 @@ class Product extends Model
             'stock' => (int) $this->stock,
             'in_stock' => ! $this->is_manual || (int) $this->stock > 0,
             'is_manual' => (bool) $this->is_manual,
+            'source' => $this->source,
             'published_at' => $this->publishedAt()?->getTimestamp() ?? 0,
         ];
     }
